@@ -56,9 +56,7 @@ export const NOTIFICATION_MESSAGES: Partial<
 		const reason = getReasonMessage(data.meta);
 		const reasonText = reason ? ` because ${reason}` : '';
 		const recoveries =
-			data.meta?.type === 'ChallengeFrozenMetaDto'
-				? data.meta.recoveriesLeft
-				: 0;
+			data.meta && 'recoveriesLeft' in data.meta ? data.meta.recoveriesLeft : 0;
 
 		return {
 			title: 'Challenge Frozen',

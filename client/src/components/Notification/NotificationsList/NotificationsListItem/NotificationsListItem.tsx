@@ -1,14 +1,11 @@
 'use client';
 
-import { WeeklySummary } from '@/components/WeeklySummary/WeeklySummary';
-import { PRIVATE_PAGES } from '@/config/privatePages.config';
 import { Notification } from '@/types/notification/notification.types';
-import { NotificationType } from '@shared/types';
-import { Button, Divider, DropdownItem, Modal, ModalTrigger } from '@shared/ui';
+import { Divider } from '@shared/ui';
 import { appDayjs } from '@shared/utils';
 import clsx from 'clsx';
+import { NotificationAction } from './NotificationAction/NotificationAction';
 import styles from './NotificationsListItem.module.scss';
-import { NotificationsListItemRedirect } from './NotificationsListItemRedirect';
 import { getNotificationText } from './notificationMessages';
 
 interface NotificationsListItemProps {
@@ -36,44 +33,7 @@ export const NotificationsListItem = ({
 					<p className={styles.title}>{title}</p>
 					{body && <p className={styles.body}>{body}</p>}
 				</div>
-				{notification.type === NotificationType.FRIEND_REQUEST && (
-					<NotificationsListItemRedirect href={PRIVATE_PAGES.FRIENDS.REQUESTS}>
-						View
-					</NotificationsListItemRedirect>
-				)}
-				{(notification.type === NotificationType.CHALLENGE_FROZEN ||
-					notification.type === NotificationType.CHALLENGE_FAILED ||
-					notification.type === NotificationType.CHALLENGE_EXPIRED) && (
-					<NotificationsListItemRedirect
-						href={PRIVATE_PAGES.CHALLENGES.BY_ID(notification.challengeId!)}
-					>
-						View
-					</NotificationsListItemRedirect>
-				)}
-				{notification.redirectUrl && (
-					<NotificationsListItemRedirect href={notification.redirectUrl}>
-						Open
-					</NotificationsListItemRedirect>
-				)}
-				{notification.type === NotificationType.WEEKLY_SUMMARY &&
-					notification.weeklySleepSummaryId && (
-						<DropdownItem asChild>
-							<Modal>
-								<ModalTrigger asChild>
-									<Button
-										fullWidth
-										size="sm"
-										variant="outlined"
-										onClick={() => onClose && onClose()}
-										asChild
-									>
-										View Summary
-									</Button>
-								</ModalTrigger>
-								<WeeklySummary id={notification.weeklySleepSummaryId} />
-							</Modal>
-						</DropdownItem>
-					)}
+				<NotificationAction notification={notification} onClose={onClose} />
 				<div className={styles.date}>
 					{appDayjs(notification.createdAt).fromNow()}
 				</div>

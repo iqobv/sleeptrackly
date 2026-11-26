@@ -3795,7 +3795,7 @@ export interface components {
             maxUses?: number;
             /**
              * Format: date-time
-             * @example 2026-11-18T16:21:18.049Z
+             * @example 2026-11-25T14:10:33.974Z
              */
             expiresAt?: string;
             /** @example 0 */
@@ -3826,7 +3826,7 @@ export interface components {
             maxUses?: number;
             /**
              * Format: date-time
-             * @example 2026-11-18T16:21:18.049Z
+             * @example 2026-11-25T14:10:33.974Z
              */
             expiresAt?: string;
             /** @example 0 */

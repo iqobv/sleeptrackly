@@ -186,6 +186,12 @@ export class ChallengeActionService {
 						AcquiredFrom.CHALLENGE_REWARD,
 					);
 				}
+
+				await this.notificationPublisherService.dispatchCreate({
+					userId,
+					type: NotificationType.CHALLENGE_COMPLETED,
+					challengeId: userChallenge.challengeId,
+				});
 			} else {
 				const hasFailedTasks = pendingOrFailedTasks.some(
 					(task) => task.status === ChallengeTaskStatus.FAILED,

@@ -2,15 +2,28 @@
 	position: relative;
 	user-select: none;
 	border-radius: 50%;
-}
+	min-height: var(--size);
+	min-width: var(--size);
+	display: flex;
+	justify-content: center;
+	align-items: center;
 
-.skeleton {
-	position: absolute;
-	top: -0.0625rem;
-}
+	.skeleton {
+		position: absolute;
+		top: 0;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
 
-.image {
-	border-radius: 50%;
-	object-fit: cover;
-	border: 1px solid var(--avatar-border);
+	.image {
+		border-radius: 50%;
+		object-fit: cover;
+		border: 1px solid var(--avatar-border);
+
+		&.hidden {
+			visibility: hidden;
+			display: none;
+		}
+	}
 }

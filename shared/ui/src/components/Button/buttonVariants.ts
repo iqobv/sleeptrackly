@@ -45,6 +45,11 @@ export const buttonVariants = cva(baseStyles.button, {
 			lowercase: buttonProperties.lowercase,
 			capitalize: buttonProperties.capitalize,
 		},
+		textAlign: {
+			start: buttonProperties.textAlignStart,
+			center: buttonProperties.textAlignCenter,
+			end: buttonProperties.textAlignEnd,
+		},
 	},
 	compoundVariants: [
 		{ isIcon: false, size: 'sm', className: sizeStyles.paddingSm },
@@ -63,5 +68,6 @@ export const buttonVariants = cva(baseStyles.button, {
 		disabled: false,
 		isRounded: false,
 		textTransform: 'none',
+		textAlign: 'center',
 	},
 });

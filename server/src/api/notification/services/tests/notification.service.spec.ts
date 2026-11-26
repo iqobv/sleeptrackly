@@ -32,6 +32,11 @@ describe('NotificationService', () => {
 		type: NotificationType.OTHER,
 		challengeId: null,
 		weeklySleepSummaryId: null,
+		friendshipId: null,
+		sanctionId: null,
+		streakId: null,
+		isImportant: false,
+		meta: null,
 	};
 
 	beforeEach(async () => {

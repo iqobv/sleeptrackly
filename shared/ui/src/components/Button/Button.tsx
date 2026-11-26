@@ -25,6 +25,7 @@ export const Button = ({
 	asChild = false,
 	onClick,
 	textTransform = 'none',
+	textAlign = 'center',
 	...props
 }: ButtonProps) => {
 	const isDisabled = disabled || loading;
@@ -39,6 +40,7 @@ export const Button = ({
 		disabled: isDisabled,
 		isRounded,
 		textTransform,
+		textAlign,
 	});
 
 	const handleClick = (e: React.MouseEvent<HTMLElement>) => {

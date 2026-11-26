@@ -24,10 +24,11 @@ export const MenuItem = ({
 				className={styles.link}
 				fullWidth
 				onClick={onClick}
+				textAlign="start"
 				{...(path && { asChild: true })}
 			>
 				{path ? (
-					<Link href={path}>
+					<Link href={path} className={styles.test}>
 						{icon}
 						{label}
 					</Link>
