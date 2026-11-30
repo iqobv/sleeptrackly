@@ -98,3 +98,8 @@ select:-webkit-autofill:focus {
 		transform: translateY(0);
 	}
 }
+
+.hidden {
+	display: none;
+	visibility: hidden;
+}

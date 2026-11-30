@@ -16,7 +16,7 @@ import {
 } from '@generated/prisma/enums';
 import { PrismaService } from '@infra/prisma/prisma.service';
 import { Injectable } from '@nestjs/common';
-import { AchievementDto } from '../dto/achievement.dto';
+import { AchievementDto } from '../dto/responses/achievement.dto';
 
 @Injectable()
 export class AchievementProgressService {
@@ -192,8 +192,6 @@ export class AchievementProgressService {
 				await this.notificationPublisherService.dispatchCreate({
 					userId,
 					achievementId,
-					title: 'Achievement Unlocked!',
-					body: `You have unlocked new achievement.`,
 					type: NotificationType.ACHIEVEMENT_UNLOCKED,
 				});
 			}

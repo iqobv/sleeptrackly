@@ -4,6 +4,8 @@ import { CDNImage, UserAvatar } from '@/components/UI';
 import { useAuth } from '@/hooks/useAuth.hook';
 import { Profile } from '@/types/profile/profile.types';
 import { SectionHeader } from '@shared/ui';
+import clsx from 'clsx';
+import { useState } from 'react';
 import { ProfileBadges } from '../ProfileBadges/ProfileBadges';
 import { ProfileAddToFriendButton } from './ProfileAddToFriendButton/ProfileAddToFriendButton';
 import styles from './ProfileMainInfo.module.scss';
@@ -14,6 +16,8 @@ interface ProfileMainInfoProps {
 }
 
 export const ProfileMainInfo = ({ profile }: ProfileMainInfoProps) => {
+	const [frameLoaded, setFrameLoaded] = useState(false);
+
 	const year = new Date(profile.createdAt).getFullYear().toString();
 	const { user } = useAuth();
 
@@ -39,7 +43,8 @@ export const ProfileMainInfo = ({ profile }: ProfileMainInfoProps) => {
 						width={300}
 						height={300}
 						alt="avatar frame"
-						className={styles.avatarFrame}
+						onLoad={() => setFrameLoaded(true)}
+						className={clsx(styles.avatarFrame, !frameLoaded && styles.hidden)}
 						key={avatarFrame.id}
 					/>
 				)}

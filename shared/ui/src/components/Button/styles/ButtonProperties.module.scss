@@ -27,3 +27,18 @@
 .capitalize {
 	text-transform: capitalize;
 }
+
+.textAlignStart {
+	text-align: start;
+	justify-content: flex-start;
+}
+
+.textAlignCenter {
+	text-align: center;
+	justify-content: center;
+}
+
+.textAlignEnd {
+	text-align: end;
+	justify-content: flex-end;
+}
