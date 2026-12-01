@@ -28,12 +28,14 @@ import {
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { plainToInstance } from 'class-transformer';
-import { LoginServiceResponseDto } from './dto/login-response.dto';
-import { LoginDto } from './dto/login.dto';
-import { OAuthDto } from './dto/o-auth.dto';
-import { TokensDto } from './dto/tokens.dto';
+import { LoginDto } from './dto/requests/login.dto';
+import { OAuthDto } from './dto/requests/o-auth.dto';
+import { LoginServiceResponseDto } from './dto/responses/login-response.dto';
+import { TokensDto } from './dto/responses/tokens.dto';
 import { EmailConfirmationService } from './email-confirmation/email-confirmation.service';
 import { SessionService } from './session/session.service';
+import { TwoFactorService } from './two-factor/services/two-factor.service';
+import { LoginResult } from './types/login-result.types';
 
 @Injectable()
 export class AuthService {
@@ -50,6 +52,7 @@ export class AuthService {
 		private readonly mailService: MailService,
 		private readonly envService: EnvService,
 		private readonly statisticsPublisherService: StatisticsPublisherService,
+		private readonly twoFactorService: TwoFactorService,
 	) {
 		this.JWT_ACCESS_SECRET = envService.get('JWT_ACCESS_SECRET');
 	}
@@ -74,7 +77,7 @@ export class AuthService {
 	public async login(
 		dto: LoginDto,
 		clientInfo: ClientInfoDto,
-	): Promise<LoginServiceResponseDto> {
+	): Promise<LoginResult> {
 		const { email, password } = dto;
 
 		const user = await this.userService.findByEmail(email, true);
@@ -92,8 +95,39 @@ export class AuthService {
 
 		this.validateAccountStatus(user);
 
-		const finalUser = plainToInstance(UserDto, user);
+		if (user.isTwoFactorEnabled) {
+			const { token, ttlSeconds } =
+				await this.twoFactorService.createMfaSession(user.id);
 
+			return {
+				requires2fa: true,
+				mfaToken: token,
+				mfaTtlSeconds: ttlSeconds,
+			};
+		}
+
+		const finalUser = plainToInstance(UserDto, user);
+		const tokens = await this.generateAndSaveTokens(user, clientInfo);
+
+		return { requires2fa: false, user: finalUser, ...tokens };
+	}
+
+	public async loginWithTwoFactor(
+		rawMfaToken: string,
+		code: string,
+		clientInfo: ClientInfoDto,
+		isRecovery: boolean = false,
+	): Promise<LoginServiceResponseDto> {
+		const userId = await this.twoFactorService.verifyMfaSession(
+			rawMfaToken,
+			code,
+			isRecovery,
+		);
+
+		const user = await this.userService.findById(userId);
+		this.validateAccountStatus(user);
+
+		const finalUser = plainToInstance(UserDto, user);
 		const tokens = await this.generateAndSaveTokens(user, clientInfo);
 
 		return { user: finalUser, ...tokens };
@@ -122,9 +156,12 @@ export class AuthService {
 		});
 	}
 
-	public async logout(rawRefreshToken: string, userId?: string): Promise<void> {
+	public async logout(
+		rawRefreshToken: string,
+		userId?: string,
+		rawSudoToken?: string,
+	): Promise<void> {
 		const { rawToken, sessionId } = splitToken(rawRefreshToken);
-
 		const hashedToken = hashToken(rawToken);
 
 		const session = await this.sessionService.findSessionByIdAndToken(
@@ -136,6 +173,7 @@ export class AuthService {
 			throw new ForbiddenException(ERROR_MESSAGES.TOKEN.MISMATCH);
 
 		await this.sessionService.deleteSession(session.userId, session.id);
+		await this.twoFactorService.revokeSudoSession(rawSudoToken);
 	}
 
 	public async deleteAccount(id: string): Promise<void> {

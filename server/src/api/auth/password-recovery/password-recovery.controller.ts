@@ -8,6 +8,7 @@ import {
 import { Auth } from '@libs/decorators/auth.decorator';
 import { Authorized } from '@libs/decorators/authorized.decorator';
 import { ClientInfo } from '@libs/decorators/client-info.decorator';
+import { Sudo } from '@libs/decorators/sudo.decorator';
 import { ClientInfoDto } from '@libs/dto/client-info.dto';
 import { MessageResponse } from '@libs/types/messages/message-detail.types';
 import {
@@ -82,6 +83,7 @@ export class PasswordRecoveryController {
 	/** Change password */
 	@Post('change')
 	@Auth()
+	@Sudo()
 	@ApiSuccessResponse(
 		HttpStatus.OK,
 		SUCCESS_MESSAGES.PASSWORD_RECOVERY.PASSWORD_CHANGED,
@@ -97,7 +99,7 @@ export class PasswordRecoveryController {
 		@Authorized('id') userId: string,
 		@Body() dto: PasswordRecoveryDto,
 	): Promise<MessageResponse> {
-		return this.passwordRecoveryService.changePassword(userId, dto);
+		return await this.passwordRecoveryService.changePassword(userId, dto);
 	}
 
 	/** Check if old password is needed for password change */
@@ -108,6 +110,6 @@ export class PasswordRecoveryController {
 	public async needOldPassword(
 		@Authorized('id') userId: string,
 	): Promise<boolean> {
-		return this.passwordRecoveryService.needOldPassword(userId);
+		return await this.passwordRecoveryService.needOldPassword(userId);
 	}
 }

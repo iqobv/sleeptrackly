@@ -27,6 +27,13 @@ export const authEnvSchema = z.object({
 	OAUTH_REDIRECT_ORIGIN: z
 		.string()
 		.nonempty('OAUTH_REDIRECT_ORIGIN is required'),
+	TWO_FACTOR_ENCRYPTION_KEY: z
+		.string()
+		.regex(
+			/^[0-9a-fA-F]{64}$/,
+			'TWO_FACTOR_ENCRYPTION_KEY must be a 64-character hex string',
+		),
+	TWO_FACTOR_ISSUER: z.string().nonempty('TWO_FACTOR_ISSUER is required'),
 });
 
 export type AuthConfig = z.infer<typeof authEnvSchema>;

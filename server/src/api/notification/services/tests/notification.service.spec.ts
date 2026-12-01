@@ -1,10 +1,11 @@
 import { NotificationDto } from '@api/notification/dto/responses/notification.dto';
-import { Notification } from '@generated/prisma/client';
+import { Notification, User } from '@generated/prisma/client';
 import { NotificationType } from '@generated/prisma/enums';
 import { FcmService } from '@infra/fcm/fcm.service';
 import { PrismaService } from '@infra/prisma/prisma.service';
 import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';
 import { prismaMock } from '@libs/prisma/prisma.mock';
+import { partialMock } from '@libs/utils/mock-helper.util';
 import { Test, TestingModule } from '@nestjs/testing';
 import { mock, mockReset } from 'jest-mock-extended';
 import { NotificationService } from '../notification.service';
@@ -38,6 +39,11 @@ describe('NotificationService', () => {
 		isImportant: false,
 		meta: null,
 	};
+
+	const user = partialMock<User>({
+		id: 'user_1',
+		createdAt: new Date(new Date().setUTCHours(-2, 0, 0, 0)),
+	});
 
 	beforeEach(async () => {
 		mockReset(prismaMock);
@@ -99,10 +105,9 @@ describe('NotificationService', () => {
 
 			prismaMock.$transaction.mockResolvedValue([total, notifications]);
 
-			const userId = 'user_1';
 			const query = { page: 1, limit: 10 };
 
-			const result = await service.getAllForUser(userId, query);
+			const result = await service.getAllForUser(user, query);
 
 			expect(prismaMock.$transaction).toHaveBeenCalled();
 			expect(result).toHaveProperty('items');

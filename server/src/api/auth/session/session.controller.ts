@@ -1,3 +1,4 @@
+import { COOKIE_KEYS } from '@libs/constants/cookie-key.constants';
 import { ERROR_MESSAGES } from '@libs/constants/error-messages.constants';
 import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';
 import {
@@ -36,7 +37,7 @@ export class SessionController {
 	)
 	public async getAllSessions(
 		@Authorized('id') userId: string,
-		@Cookie('refreshToken') refreshToken?: string,
+		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) refreshToken?: string,
 	): Promise<SessionDto[]> {
 		if (!refreshToken)
 			throw new BadRequestException(ERROR_MESSAGES.AUTH.REFRESH_TOKEN_MISSING);
@@ -58,7 +59,7 @@ export class SessionController {
 	@HttpCode(HttpStatus.OK)
 	public async terminateAllSessions(
 		@Authorized('id') userId: string,
-		@Cookie('refreshToken') refreshToken?: string,
+		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) refreshToken?: string,
 	): Promise<MessageResponse> {
 		if (!refreshToken)
 			throw new BadRequestException(ERROR_MESSAGES.AUTH.REFRESH_TOKEN_MISSING);

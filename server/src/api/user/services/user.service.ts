@@ -243,9 +243,7 @@ export class UserService {
 				});
 		}
 
-		if (email || username) {
-			await this.alreadyExists({ email, username });
-		}
+		if (email || username) await this.alreadyExists({ email, username });
 
 		const updated = await prisma.user.update({
 			where: { id: user.id },

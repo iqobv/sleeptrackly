@@ -1,6 +1,6 @@
 import { CookieService } from '@api/auth/cookie/cookie.service';
 import { GoogleAuth } from '@api/auth/decorators/google-auth.decorator';
-import { OAuthDto } from '@api/auth/dto/o-auth.dto';
+import { OAuthDto } from '@api/auth/dto/requests/o-auth.dto';
 import { Platform } from '@generated/prisma/enums';
 import { EnvService } from '@infra/env/env.service';
 import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';

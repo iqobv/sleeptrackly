@@ -178,16 +178,20 @@ export class SessionService {
 	public async deleteAllOtherSessions(
 		userId: string,
 		refreshToken: string,
+		tx?: Prisma.TransactionClient,
 	): Promise<MessageResponse> {
+		const prisma = tx ?? this.prismaService;
+
 		const { sessionId, rawToken } = splitToken(refreshToken);
 
 		const currentSession = await this.getSessionByRefreshToken(
 			userId,
 			sessionId,
 			rawToken,
+			prisma,
 		);
 
-		await this.prismaService.session.deleteMany({
+		await prisma.session.deleteMany({
 			where: {
 				userId,
 				id: { not: currentSession.id },
@@ -226,12 +230,15 @@ export class SessionService {
 		userId: string,
 		sessionId: string,
 		rawRefreshToken: string,
+		tx?: Prisma.TransactionClient,
 	): Promise<SessionDto> {
+		const prisma = tx ?? this.prismaService;
+
 		const refreshTokenHash = hashToken(rawRefreshToken);
 
 		const rotateGap = new Date(Date.now() - 2 * 60 * 1000);
 
-		const session = await this.prismaService.session.findFirst({
+		const session = await prisma.session.findFirst({
 			where: {
 				id: sessionId,
 				userId,

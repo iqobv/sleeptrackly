@@ -15,7 +15,7 @@ import {
 	NotFoundException,
 } from '@nestjs/common';
 import { AuthService } from '../auth.service';
-import { TokensDto } from '../dto/tokens.dto';
+import { TokensDto } from '../dto/responses/tokens.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()

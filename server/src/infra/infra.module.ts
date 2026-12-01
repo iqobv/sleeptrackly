@@ -5,6 +5,7 @@ import { MailModule } from './mail/mail.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { QueueModule } from './queue/queue.module';
 import { R2Module } from './r2/r2.module';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
 	imports: [
@@ -14,6 +15,7 @@ import { R2Module } from './r2/r2.module';
 		R2Module,
 		QueueModule,
 		EnvModule,
+		RedisModule,
 	],
 })
 export class InfraModule {}

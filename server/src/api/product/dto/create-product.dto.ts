@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
 	IsBoolean,
 	IsDate,
@@ -48,6 +48,7 @@ export class CreateProductDto {
 	maxStock?: number;
 
 	@IsOptional()
+	@Transform(({ value }) => (value === '' ? null : value))
 	@Type(() => Date)
 	@IsDate()
 	expiresAt?: Date;
