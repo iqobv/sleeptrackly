@@ -26,7 +26,7 @@ import {
 	Res,
 	UnauthorizedException,
 } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiExtraModels, ApiOkResponse, ApiTags, refs } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { plainToInstance } from 'class-transformer';
 import type { Response } from 'express';
@@ -55,6 +55,12 @@ export class AuthController {
 		long: { limit: 5, ttl: 60000 },
 	})
 	@HttpCode(HttpStatus.OK)
+	@ApiExtraModels(UserDto, TwoFactorLoginResponseDto)
+	@ApiOkResponse({
+		schema: {
+			oneOf: refs(UserDto, TwoFactorLoginResponseDto),
+		},
+	})
 	@Post('login')
 	public async login(
 		@Body() dto: LoginDto,
@@ -245,8 +251,8 @@ export class AuthController {
 	}
 
 	/** Delete account */
-	@Auth()
 	@Sudo()
+	@Auth()
 	@Throttle({ long: { limit: 5, ttl: 60000 } })
 	@ApiErrorResponse(HttpStatus.NOT_FOUND, ERROR_MESSAGES.USER.NOT_FOUND)
 	@ApiSuccessResponse(HttpStatus.OK, SUCCESS_MESSAGES.AUTH.USER_DELETED)

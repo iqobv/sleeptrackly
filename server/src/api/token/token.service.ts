@@ -53,10 +53,10 @@ export class TokenService {
 	public async deleteToken(
 		tokenId: string,
 		tx?: Prisma.TransactionClient,
-	): Promise<Token> {
+	): Promise<void> {
 		const prisma = tx ?? this.prismaService;
 
-		return await prisma.token.delete({ where: { id: tokenId } });
+		await prisma.token.deleteMany({ where: { id: tokenId } });
 	}
 
 	public async verifyAndConsumeToken(

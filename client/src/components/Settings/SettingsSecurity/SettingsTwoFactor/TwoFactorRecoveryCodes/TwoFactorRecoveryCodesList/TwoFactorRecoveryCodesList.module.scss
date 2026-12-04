@@ -1,0 +1,27 @@
+@use '../../../../../../styles/mixins' as *;
+
+.container {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1rem;
+	width: 100%;
+	padding-bottom: 1rem;
+}
+
+ul.grid {
+	--grid-columns: 1fr;
+
+	@include respond-to(sm) {
+		--grid-columns: repeat(2, 1fr);
+	}
+}
+
+.item {
+	width: 100%;
+	background-color: var(--bg-section);
+	padding: 0.5rem 1rem;
+	text-align: center;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius);
+}

@@ -1,12 +1,14 @@
 'use client';
 
 import { changePassword, needOldPassword } from '@/api/auth/password.api';
+import { useSudoMutation } from '@/components/TwoFactor/SudoModal/useSudoMutation.hook';
 import { QUERY_KEYS } from '@/config/queryClient.config';
 import { ChangePasswordDto } from '@/dto/auth/password.dto';
 import { changePasswordSchema } from '@/schemas/auth/changePassword.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, Field, Input, Loader } from '@shared/ui';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -41,7 +43,7 @@ export const ChangePasswordForm = ({
 		staleTime: 0,
 	});
 
-	const { mutate } = useMutation({
+	const { mutate } = useSudoMutation({
 		mutationFn: ({ oldPassword, newPassword }: ChangePasswordDto) =>
 			changePassword({ oldPassword, newPassword }),
 		onSuccess() {
@@ -51,7 +53,19 @@ export const ChangePasswordForm = ({
 			handleClose();
 		},
 		onError(error) {
-			toast.error(error.message);
+			if (isAxiosError(error) && error.response?.data?.message) {
+				if (Array.isArray(error.response.data.message)) {
+					error.response.data.message.forEach((msg: string) =>
+						toast.error(msg),
+					);
+					return;
+				}
+
+				toast.error(error.response.data.message);
+				return;
+			}
+
+			toast.error('Unexpected error occurred while changing password');
 		},
 	});
 

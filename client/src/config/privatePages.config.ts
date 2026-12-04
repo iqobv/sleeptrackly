@@ -10,6 +10,7 @@ export const PRIVATE_PAGES = {
 	SETTINGS: {
 		MAIN: '/settings',
 		SECURITY: '/settings/security',
+		TWO_FACTOR: '/settings/security/2fa',
 		SESSIONS: '/settings/security/sessions',
 		NOTIFICATIONS: '/settings/notifications',
 		PRIVACY: '/settings/privacy',

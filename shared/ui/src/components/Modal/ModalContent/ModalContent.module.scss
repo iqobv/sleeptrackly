@@ -5,7 +5,7 @@
 	inset: 0;
 	background-color: rgba(0, 0, 0, 0.5);
 	z-index: 200;
-	backdrop-filter: blur(1px);
+	backdrop-filter: blur(2px);
 }
 
 .content {
@@ -14,13 +14,19 @@
 	left: 50%;
 	background-color: var(--modal-bg);
 	padding: 1.25rem;
-	z-index: 210;
+	z-index: 200;
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 	border-radius: 0.625rem;
 	display: flex;
 	flex-direction: column;
 	gap: 1.25rem;
 	max-height: 80vh;
+	outline: none;
+
+	&:focus,
+	&:focus-visible {
+		outline: none;
+	}
 }
 
 .visuallyHidden {

@@ -2132,14 +2132,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        LoginDto: {
-            /** Format: email */
-            email: string;
-            password: string;
-        };
-        TwoFactorCodeDto: {
-            code: string;
-        };
         /** @enum {string} */
         UserRole: "USER" | "ADMIN";
         BaseUserAvatarDto: {
@@ -2209,6 +2201,17 @@ export interface components {
             coins: components["schemas"]["UserCoinDto"] | null;
             userPrivacySettings: components["schemas"]["UserPrivacySettingsDto"] | null;
             userStats: components["schemas"]["BaseUserStatsWithoutUserIdDto"];
+        };
+        TwoFactorLoginResponseDto: {
+            requires2fa: boolean;
+        };
+        LoginDto: {
+            /** Format: email */
+            email: string;
+            password: string;
+        };
+        TwoFactorCodeDto: {
+            code: string;
         };
         RecoveryCodeDto: {
             code: string;
@@ -3950,7 +3953,7 @@ export interface components {
             maxUses?: number;
             /**
              * Format: date-time
-             * @example 2026-12-02T13:51:03.331Z
+             * @example 2026-12-02T15:20:00.756Z
              */
             expiresAt?: string;
             /** @example 0 */
@@ -3981,7 +3984,7 @@ export interface components {
             maxUses?: number;
             /**
              * Format: date-time
-             * @example 2026-12-02T13:51:03.331Z
+             * @example 2026-12-02T15:20:00.756Z
              */
             expiresAt?: string;
             /** @example 0 */
@@ -4019,7 +4022,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": Record<string, never>;
+                    "application/json": components["schemas"]["UserDto"] | components["schemas"]["TwoFactorLoginResponseDto"];
                 };
             };
         };
@@ -6355,11 +6358,19 @@ export interface operations {
             };
         };
         responses: {
-            204: {
+            /** @description Two-factor authentication has been verified successfully. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResponseDto"] & {
+                        /** @description The name of the field that caused the validation error */
+                        field?: string;
+                        /** @description Additional dynamic metadata for the response context */
+                        meta?: Record<string, never>;
+                    };
+                };
             };
             /** @description Two-factor authentication is not enabled for this user | The provided code is invalid or has expired */
             400: {
@@ -6414,11 +6425,19 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            204: {
+            /** @description Two-factor authentication has been disabled successfully. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MessageResponseDto"] & {
+                        /** @description The name of the field that caused the validation error */
+                        field?: string;
+                        /** @description Additional dynamic metadata for the response context */
+                        meta?: Record<string, never>;
+                    };
+                };
             };
             /** @description Two-factor authentication is not enabled for this user | Refresh token is missing */
             400: {

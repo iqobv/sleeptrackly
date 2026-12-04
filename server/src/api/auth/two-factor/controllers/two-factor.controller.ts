@@ -1,11 +1,16 @@
 import { CookieService } from '@api/auth/cookie/cookie.service';
 import { COOKIE_KEYS } from '@libs/constants/cookie-key.constants';
 import { ERROR_MESSAGES } from '@libs/constants/error-messages.constants';
-import { ApiErrorResponse } from '@libs/decorators/api-response.decorator';
+import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';
+import {
+	ApiErrorResponse,
+	ApiSuccessResponse,
+} from '@libs/decorators/api-response.decorator';
 import { Auth } from '@libs/decorators/auth.decorator';
 import { Authorized } from '@libs/decorators/authorized.decorator';
 import { Cookie } from '@libs/decorators/cookie.decorator';
 import { Sudo } from '@libs/decorators/sudo.decorator';
+import { MessageResponse } from '@libs/types/messages/message-detail.types';
 import {
 	BadRequestException,
 	Body,
@@ -16,7 +21,7 @@ import {
 	Post,
 	Res,
 } from '@nestjs/common';
-import { ApiNoContentResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { plainToInstance } from 'class-transformer';
 import type { Response } from 'express';
@@ -82,9 +87,9 @@ export class TwoFactorController {
 
 	/** Verifies a TOTP code and grants a temporary sudo session. */
 	@Post('sudo/verify')
-	@HttpCode(HttpStatus.NO_CONTENT)
+	@HttpCode(HttpStatus.OK)
 	@Throttle({ default: { limit: 5, ttl: 5 * 60 * 1000 } })
-	@ApiNoContentResponse()
+	@ApiSuccessResponse(HttpStatus.OK, SUCCESS_MESSAGES.TWO_FACTOR.VERIFIED)
 	@UserNotFoundError()
 	@ApiErrorResponse(HttpStatus.BAD_REQUEST, [
 		ERROR_MESSAGES.TWO_FACTOR.NOT_ENABLED,
@@ -94,7 +99,7 @@ export class TwoFactorController {
 		@Authorized('id') userId: string,
 		@Body() dto: TwoFactorCodeDto,
 		@Res({ passthrough: true }) res: Response,
-	): Promise<void> {
+	): Promise<MessageResponse> {
 		const { token, ttlSeconds } = await this.twoFactorService.createSudoSession(
 			userId,
 			dto.code,
@@ -106,13 +111,15 @@ export class TwoFactorController {
 			token,
 			ttlSeconds * 1000,
 		);
+
+		return SUCCESS_MESSAGES.TWO_FACTOR.VERIFIED;
 	}
 
 	/** Disables two-factor authentication for the user. */
 	@Sudo()
 	@Post('disable')
-	@HttpCode(HttpStatus.NO_CONTENT)
-	@ApiNoContentResponse()
+	@HttpCode(HttpStatus.OK)
+	@ApiSuccessResponse(HttpStatus.OK, SUCCESS_MESSAGES.TWO_FACTOR.DISABLED)
 	@UserNotFoundError()
 	@ApiErrorResponse(
 		HttpStatus.FORBIDDEN,
@@ -127,13 +134,15 @@ export class TwoFactorController {
 		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) refreshToken: string,
 		@Res({ passthrough: true }) res: Response,
 		@Cookie(COOKIE_KEYS.SUDO_TOKEN) sudoToken?: string,
-	): Promise<void> {
+	): Promise<MessageResponse> {
 		if (!refreshToken)
 			throw new BadRequestException(ERROR_MESSAGES.AUTH.REFRESH_TOKEN_MISSING);
 
 		await this.twoFactorService.disable(userId, refreshToken, sudoToken);
 
 		this.cookieService.clearCookie(res, COOKIE_KEYS.SUDO_TOKEN);
+
+		return SUCCESS_MESSAGES.TWO_FACTOR.DISABLED;
 	}
 
 	/** Regenerates recovery codes for the user. */

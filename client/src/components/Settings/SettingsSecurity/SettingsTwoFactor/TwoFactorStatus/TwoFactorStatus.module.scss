@@ -1,0 +1,23 @@
+.status {
+	padding: 0.5rem 1rem;
+	display: flex;
+	flex-direction: row;
+	gap: 1rem;
+	align-items: center;
+	border-radius: var(--border-radius);
+
+	&.disabled {
+		background-color: var(--two-factor-status-disabled-bg);
+	}
+
+	&.enabled {
+		background-color: var(--two-factor-status-enabled-bg);
+	}
+
+	.text {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 0.5rem;
+	}
+}

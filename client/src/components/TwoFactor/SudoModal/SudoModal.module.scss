@@ -1,0 +1,14 @@
+@use '../../../styles/mixins' as *;
+
+.modalContent {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	align-items: center;
+	max-width: 100%;
+	width: 90%;
+
+	@include respond-to(md) {
+		max-width: 30rem;
+	}
+}

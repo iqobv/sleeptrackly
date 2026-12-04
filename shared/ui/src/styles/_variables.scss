@@ -15,18 +15,22 @@ $button-matrix: (
 			color: var(--btn-color-contained),
 			border: transparent,
 			bg-hover: var(--btn-bg-contained-hover),
+			bg-active: var(--btn-bg-contained-active),
 		),
 		secondary: (
 			bg: var(--btn-bg-secondary),
 			color: var(--btn-color-secondary),
 			border: transparent,
 			bg-hover: var(--btn-bg-secondary-hover),
+			bg-active: var(--btn-bg-secondary-active),
 		),
 		danger: (
 			bg: var(--btn-danger-bg),
 			color: var(--btn-danger-color),
 			border: transparent,
 			bg-hover: var(--btn-danger-bg-hover),
+			bg-active: var(--btn-danger-bg-active),
+			focus-ring: var(--btn-danger-focus-ring),
 		),
 	),
 	outlined: (
@@ -35,6 +39,7 @@ $button-matrix: (
 			color: var(--btn-color-outlined),
 			border: var(--btn-border-outlined),
 			bg-hover: var(--btn-bg-outlined-hover),
+			bg-active: var(--btn-bg-outlined-active),
 			border-hover: var(--btn-border-outlined-hover),
 		),
 		secondary: (
@@ -42,6 +47,7 @@ $button-matrix: (
 			color: var(--btn-color-outlined-secondary),
 			border: var(--btn-border-outlined-secondary),
 			bg-hover: var(--btn-bg-outlined-hover-secondary),
+			bg-active: var(--btn-bg-outlined-active-secondary),
 			border-hover: var(--btn-border-outlined-hover-secondary),
 		),
 		danger: (
@@ -49,7 +55,9 @@ $button-matrix: (
 			color: var(--btn-danger-color-text),
 			border: var(--btn-danger-bg),
 			bg-hover: var(--btn-danger-bg-subtle-hover),
+			bg-active: var(--btn-danger-bg-subtle-active),
 			border-hover: var(--btn-danger-bg-hover),
+			focus-ring: var(--btn-danger-focus-ring),
 		),
 	),
 	text: (
@@ -58,18 +66,22 @@ $button-matrix: (
 			color: var(--btn-color-text),
 			border: transparent,
 			bg-hover: var(--btn-bg-text-hover),
+			bg-active: var(--btn-bg-text-active),
 		),
 		secondary: (
 			bg: var(--btn-bg-text-secondary),
 			color: var(--btn-color-text-secondary),
 			border: transparent,
 			bg-hover: var(--btn-bg-text-hover-secondary),
+			bg-active: var(--btn-bg-text-active-secondary),
 		),
 		danger: (
 			bg: var(--btn-danger-bg-subtle),
 			color: var(--btn-danger-color-text),
 			border: transparent,
 			bg-hover: var(--btn-danger-bg-subtle-hover),
+			bg-active: var(--btn-danger-bg-subtle-active),
+			focus-ring: var(--btn-danger-focus-ring),
 		),
 	),
 	link: (
@@ -96,6 +108,7 @@ $button-matrix: (
 			text-decoration: none,
 			text-underline-offset: 6px,
 			text-decoration-hover: underline,
+			focus-ring: var(--btn-danger-focus-ring),
 		),
 	),
 );

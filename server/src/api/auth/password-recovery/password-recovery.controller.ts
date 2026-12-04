@@ -7,9 +7,7 @@ import {
 } from '@libs/decorators/api-response.decorator';
 import { Auth } from '@libs/decorators/auth.decorator';
 import { Authorized } from '@libs/decorators/authorized.decorator';
-import { ClientInfo } from '@libs/decorators/client-info.decorator';
 import { Sudo } from '@libs/decorators/sudo.decorator';
-import { ClientInfoDto } from '@libs/dto/client-info.dto';
 import { MessageResponse } from '@libs/types/messages/message-detail.types';
 import {
 	Body,
@@ -18,10 +16,8 @@ import {
 	HttpCode,
 	HttpStatus,
 	Post,
-	Res,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 import { CookieService } from '../cookie/cookie.service';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SendEmailDto } from './dto/send-email.dto';
@@ -68,22 +64,17 @@ export class PasswordRecoveryController {
 	@ApiErrorResponse(HttpStatus.FORBIDDEN, ERROR_MESSAGES.USER.ACCOUNT_DELETED)
 	@HttpCode(HttpStatus.OK)
 	public async resetPassword(
-		@ClientInfo() clientInfo: ClientInfoDto,
 		@Body() dto: ResetPasswordDto,
-		@Res({ passthrough: true }) res: Response,
 	): Promise<MessageResponse> {
-		const { accessToken, refreshToken } =
-			await this.passwordRecoveryService.resetPassword(dto, clientInfo);
-
-		this.cookieService.setAuthCookies(res, accessToken, refreshToken);
+		await this.passwordRecoveryService.resetPassword(dto);
 
 		return SUCCESS_MESSAGES.PASSWORD_RECOVERY.RESET_SUCCESS;
 	}
 
 	/** Change password */
 	@Post('change')
-	@Auth()
 	@Sudo()
+	@Auth()
 	@ApiSuccessResponse(
 		HttpStatus.OK,
 		SUCCESS_MESSAGES.PASSWORD_RECOVERY.PASSWORD_CHANGED,
