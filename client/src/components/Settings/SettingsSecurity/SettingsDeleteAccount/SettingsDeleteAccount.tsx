@@ -1,23 +1,26 @@
 'use client';
 
 import { deleteAccount } from '@/api/auth/auth.api';
+import { useSudoMutation } from '@/components/TwoFactor/SudoModal/useSudoMutation.hook';
 import { Button, ConfirmModal } from '@shared/ui';
-import { useMutation } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { SettingsField } from '../../SettingsField/SettingsField';
 import styles from '../SettingsSecurityField/SettingsSecurityField.module.scss';
 
 export const SettingsDeleteAccount = () => {
+	const queryClient = useQueryClient();
 	const router = useRouter();
 
 	const [isOpen, setIsOpen] = useState(false);
 
 	const handleClose = () => setIsOpen(!isOpen);
 
-	const { mutate } = useMutation({
+	const { mutate } = useSudoMutation({
 		mutationFn: deleteAccount,
-		onSuccess() {
+		onSuccess: () => {
+			queryClient.clear();
 			router.refresh();
 		},
 	});

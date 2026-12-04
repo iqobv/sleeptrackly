@@ -8,7 +8,7 @@ import { AuthForm } from '../AuthForm/AuthForm';
 import { BottomText } from '../BottomText/BottomText';
 import { LOGIN_FIELDS } from './loginFields';
 
-type LoginResponse = Awaited<ReturnType<typeof loginWithPassword>>;
+export type LoginResponse = Awaited<ReturnType<typeof loginWithPassword>>;
 
 export const Login = () => {
 	return (

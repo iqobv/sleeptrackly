@@ -41,6 +41,9 @@ export { GridItem } from './components/Grid/GridItem';
 export { Input } from './components/Input/Input';
 export type { InputProps } from './components/Input/Input.types';
 
+export { OtpInput } from './components/OtpInput/OtpInput';
+export type { OtpInputProps } from './components/OtpInput/OtpInput.types';
+
 export { List } from './components/List/List';
 
 export { Loader } from './components/Loader/Loader';

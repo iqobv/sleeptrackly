@@ -1,5 +1,6 @@
 import { FullUserDto } from '@api/user/dto/full-user.dto';
 import { UserDto } from '@api/user/dto/user-response.dto';
+import { COOKIE_KEYS } from '@libs/constants/cookie-key.constants';
 import { ERROR_MESSAGES } from '@libs/constants/error-messages.constants';
 import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';
 import {
@@ -11,6 +12,7 @@ import { Authorized } from '@libs/decorators/authorized.decorator';
 import { ClientInfo } from '@libs/decorators/client-info.decorator';
 import { Cookie } from '@libs/decorators/cookie.decorator';
 import { OptionalAuth } from '@libs/decorators/optional-auth.decorator';
+import { Sudo } from '@libs/decorators/sudo.decorator';
 import { ClientInfoDto } from '@libs/dto/client-info.dto';
 import { MessageResponse } from '@libs/types/messages/message-detail.types';
 import {
@@ -24,14 +26,18 @@ import {
 	Res,
 	UnauthorizedException,
 } from '@nestjs/common';
-import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { ApiExtraModels, ApiOkResponse, ApiTags, refs } from '@nestjs/swagger';
 import { SkipThrottle, Throttle } from '@nestjs/throttler';
+import { plainToInstance } from 'class-transformer';
 import type { Response } from 'express';
 import { UserService } from '../user/services/user.service';
 import { AuthService } from './auth.service';
 import { CookieService } from './cookie/cookie.service';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/requests/login.dto';
+import { RegisterDto } from './dto/requests/register.dto';
+import { TwoFactorLoginResponseDto } from './dto/responses/login-response.dto';
+import { RecoveryCodeDto } from './two-factor/dto/requests/recovety-code.dto';
+import { TwoFactorCodeDto } from './two-factor/dto/requests/two-factor-code.dto';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -48,26 +54,110 @@ export class AuthController {
 		medium: { limit: 3, ttl: 10000 },
 		long: { limit: 5, ttl: 60000 },
 	})
-	@ApiOkResponse({ type: UserDto })
-	@ApiErrorResponse(
-		HttpStatus.UNAUTHORIZED,
-		ERROR_MESSAGES.AUTH.INVALID_CREDENTIALS,
-	)
 	@HttpCode(HttpStatus.OK)
+	@ApiExtraModels(UserDto, TwoFactorLoginResponseDto)
+	@ApiOkResponse({
+		schema: {
+			oneOf: refs(UserDto, TwoFactorLoginResponseDto),
+		},
+	})
 	@Post('login')
 	public async login(
 		@Body() dto: LoginDto,
 		@ClientInfo() clientInfo: ClientInfoDto,
 		@Res({ passthrough: true }) res: Response,
-	): Promise<UserDto> {
-		const { user, accessToken, refreshToken } = await this.authService.login(
-			dto,
-			clientInfo,
+	): Promise<UserDto | TwoFactorLoginResponseDto> {
+		const result = await this.authService.login(dto, clientInfo);
+
+		if (result.requires2fa) {
+			this.cookieService.setCookie(
+				res,
+				COOKIE_KEYS.MFA_TOKEN,
+				result.mfaToken,
+				result.mfaTtlSeconds * 1000,
+			);
+
+			return plainToInstance(TwoFactorLoginResponseDto, { requires2fa: true });
+		}
+
+		this.cookieService.setAuthCookies(
+			res,
+			result.accessToken,
+			result.refreshToken,
 		);
 
-		this.cookieService.setAuthCookies(res, accessToken, refreshToken);
+		return plainToInstance(UserDto, result.user);
+	}
 
-		return user;
+	/** Complete login with 2FA TOTP code */
+	@Throttle({ default: { limit: 5, ttl: 5 * 60 * 1000 } })
+	@ApiOkResponse({ type: UserDto })
+	@HttpCode(HttpStatus.OK)
+	@Post('2fa/login')
+	public async loginWithTwoFactor(
+		@Cookie(COOKIE_KEYS.MFA_TOKEN) mfaToken: string | undefined,
+		@Body() dto: TwoFactorCodeDto,
+		@ClientInfo() clientInfo: ClientInfoDto,
+		@Res({ passthrough: true }) res: Response,
+	): Promise<UserDto> {
+		if (!mfaToken) {
+			throw new UnauthorizedException(ERROR_MESSAGES.TWO_FACTOR.MFA_EXPIRED);
+		}
+
+		try {
+			const { user, accessToken, refreshToken } =
+				await this.authService.loginWithTwoFactor(
+					mfaToken,
+					dto.code,
+					clientInfo,
+				);
+
+			this.cookieService.clearCookie(res, COOKIE_KEYS.MFA_TOKEN);
+			this.cookieService.setAuthCookies(res, accessToken, refreshToken);
+
+			return user;
+		} catch (error) {
+			if (error instanceof UnauthorizedException)
+				this.cookieService.clearCookie(res, COOKIE_KEYS.MFA_TOKEN);
+
+			throw error;
+		}
+	}
+
+	/** Complete login with 2FA recovery code */
+	@Throttle({ default: { limit: 5, ttl: 5 * 60 * 1000 } })
+	@ApiOkResponse({ type: UserDto })
+	@HttpCode(HttpStatus.OK)
+	@Post('2fa/login/recovery')
+	public async loginWithRecoveryCode(
+		@Cookie(COOKIE_KEYS.MFA_TOKEN) mfaToken: string | undefined,
+		@Body() dto: RecoveryCodeDto,
+		@ClientInfo() clientInfo: ClientInfoDto,
+		@Res({ passthrough: true }) res: Response,
+	): Promise<UserDto> {
+		if (!mfaToken) {
+			throw new UnauthorizedException(ERROR_MESSAGES.TWO_FACTOR.MFA_EXPIRED);
+		}
+
+		try {
+			const { user, accessToken, refreshToken } =
+				await this.authService.loginWithTwoFactor(
+					mfaToken,
+					dto.code,
+					clientInfo,
+					true,
+				);
+
+			this.cookieService.clearCookie(res, COOKIE_KEYS.MFA_TOKEN);
+			this.cookieService.setAuthCookies(res, accessToken, refreshToken);
+
+			return user;
+		} catch (error) {
+			if (error instanceof UnauthorizedException)
+				this.cookieService.clearCookie(res, COOKIE_KEYS.MFA_TOKEN);
+
+			throw error;
+		}
 	}
 
 	/** Register a new user */
@@ -98,17 +188,19 @@ export class AuthController {
 	@HttpCode(HttpStatus.OK)
 	@Post('logout')
 	public async logout(
-		@Cookie('refreshToken') rawRefreshToken: string | undefined,
 		@Authorized('id') userId: string,
 		@Res({ passthrough: true }) res: Response,
+		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) rawRefreshToken?: string,
+		@Cookie(COOKIE_KEYS.SUDO_TOKEN) sudoToken?: string,
 	): Promise<MessageResponse> {
 		if (!rawRefreshToken)
 			throw new UnauthorizedException(
 				ERROR_MESSAGES.AUTH.REFRESH_TOKEN_MISSING,
 			);
 
-		await this.authService.logout(rawRefreshToken, userId);
+		await this.authService.logout(rawRefreshToken, userId, sudoToken);
 
+		this.cookieService.clearCookie(res, COOKIE_KEYS.SUDO_TOKEN);
 		this.cookieService.clearAuthCookies(res);
 
 		return SUCCESS_MESSAGES.AUTH.LOGOUT_SUCCESS;
@@ -124,7 +216,7 @@ export class AuthController {
 	@HttpCode(HttpStatus.OK)
 	@Post('refresh')
 	public async refreshTokens(
-		@Cookie('refreshToken') rawRefreshToken: string,
+		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) rawRefreshToken: string,
 		@ClientInfo() clientInfo: ClientInfoDto,
 		@Res({ passthrough: true }) res: Response,
 	): Promise<MessageResponse> {
@@ -159,6 +251,7 @@ export class AuthController {
 	}
 
 	/** Delete account */
+	@Sudo()
 	@Auth()
 	@Throttle({ long: { limit: 5, ttl: 60000 } })
 	@ApiErrorResponse(HttpStatus.NOT_FOUND, ERROR_MESSAGES.USER.NOT_FOUND)

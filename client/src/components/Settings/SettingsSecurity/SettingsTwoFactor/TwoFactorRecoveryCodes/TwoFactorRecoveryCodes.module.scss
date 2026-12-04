@@ -1,0 +1,31 @@
+@use '../../../../../styles/mixins' as *;
+
+.modalBody {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	width: 100%;
+	max-width: 100%;
+}
+
+.confirmButtons {
+	display: flex;
+	flex-direction: row;
+	gap: 1rem;
+}
+
+.modalContent {
+	max-width: 100%;
+	width: 90%;
+
+	@include respond-to(md) {
+		max-width: 30rem;
+	}
+}
+
+.regenerateButton {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding-bottom: 1rem;
+}

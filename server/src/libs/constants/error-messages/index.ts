@@ -21,6 +21,7 @@ export { SESSION_ERROR_MESSAGES } from './session.constants';
 export { SLEEP_ENTRY_ERROR_MESSAGES } from './sleep-entry.constants';
 export { STREAK_ERROR_MESSAGES } from './streak.constants';
 export { TOKEN_ERROR_MESSAGES } from './token.constants';
+export { TWO_FACTOR_ERROR_MESSAGES } from './two-factor.constants';
 export { USER_INVENTORY_ERROR_MESSAGES } from './user-inventory.constants';
 export { USER_ERROR_MESSAGES } from './user.constants';
 export { WEEKLY_SUMMARY_ERROR_MESSAGES } from './weekly-summary.constants';

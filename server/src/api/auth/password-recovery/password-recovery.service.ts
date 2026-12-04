@@ -6,7 +6,6 @@ import { TokenType } from '@generated/prisma/enums';
 import { MailService } from '@infra/mail/mail.service';
 import { ERROR_MESSAGES } from '@libs/constants/error-messages.constants';
 import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';
-import { ClientInfoDto } from '@libs/dto/client-info.dto';
 import { MessageResponse } from '@libs/types/messages/message-detail.types';
 import {
 	forwardRef,
@@ -15,7 +14,6 @@ import {
 	NotFoundException,
 } from '@nestjs/common';
 import { AuthService } from '../auth.service';
-import { TokensDto } from '../dto/tokens.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
@@ -43,10 +41,7 @@ export class PasswordRecoveryService {
 		return SUCCESS_MESSAGES.PASSWORD_RECOVERY.EMAIL_SENT;
 	}
 
-	public async resetPassword(
-		dto: ResetPasswordDto,
-		clientInfo: ClientInfoDto,
-	): Promise<TokensDto> {
+	public async resetPassword(dto: ResetPasswordDto): Promise<void> {
 		const existsToken = await this.tokenService.findToken(
 			dto.token,
 			TokenType.PASSWORD_RESET,
@@ -62,8 +57,6 @@ export class PasswordRecoveryService {
 		});
 
 		await this.tokenService.deleteToken(existsToken.id);
-
-		return await this.authService.generateAndSaveTokens(user, clientInfo);
 	}
 
 	public async changePassword(

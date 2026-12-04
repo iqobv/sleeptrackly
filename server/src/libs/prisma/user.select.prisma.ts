@@ -7,6 +7,7 @@ export const userSelect = {
 	role: true,
 	emailVerified: true,
 	timezone: true,
+	isTwoFactorEnabled: true,
 	createdAt: true,
 	updatedAt: true,
 	deletedAt: true,

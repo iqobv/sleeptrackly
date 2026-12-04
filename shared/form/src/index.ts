@@ -18,3 +18,6 @@ export type {
 	FormSubmitButtonProps,
 	FormSubmitProps,
 } from './components/FormSubmit/FormSubmit.types';
+
+export { FormAutoSubmit } from './components/FormAutoSubmit/FormAutoSubmit';
+export type { FormAutoSubmitProps } from './components/FormAutoSubmit/FormAutoSubmit.types';

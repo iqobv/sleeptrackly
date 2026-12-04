@@ -1,0 +1,15 @@
+model UserRecoveryCode {
+  id String @id @default(uuid())
+
+  userId String @map("user_id")
+
+  code String
+
+  usedAt DateTime? @map("used_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_recovery_codes")
+}

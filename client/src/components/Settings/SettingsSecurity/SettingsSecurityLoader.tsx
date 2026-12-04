@@ -1,14 +1,12 @@
-import { SkeletonLoader } from '@shared/ui';
 import styles from './SettingsSecurity.module.scss';
+import { SettingsSecurityFieldLoader } from './SettingsSecurityField/SettingsSecurityFieldLoader';
 
-const cards = Array.from({ length: 3 }, (_, i) => i);
+const cards = Array.from({ length: 4 }, (_, i) => i);
 
-export const SettingsSecurityLoader = () => {
-	return (
-		<div className={styles.settingsSecurity}>
-			{cards.map((_, i) => (
-				<SkeletonLoader key={i} height={70} />
-			))}
-		</div>
-	);
-};
+export const SettingsSecurityLoader = () => (
+	<div className={styles.settingsSecurity}>
+		{cards.map((_, i) => (
+			<SettingsSecurityFieldLoader key={i} />
+		))}
+	</div>
+);

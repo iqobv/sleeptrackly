@@ -7,6 +7,10 @@ export const QUERY_KEYS = {
 		needOldPassword: () => ['auth', 'needOldPassword'] as const,
 		generateQr: () => ['auth', 'qr', 'generate'] as const,
 	},
+	twoFactor: {
+		all: ['twoFactor'] as const,
+		countRecoveryCodes: () => ['twoFactor', 'recoveryCode', 'count'] as const,
+	},
 	sessions: {
 		all: ['sessions'] as const,
 		list: () => ['sessions', 'list'] as const,
@@ -56,7 +60,7 @@ export const QUERY_KEYS = {
 		catalogs: () => ['shop', 'catalog'] as const,
 		catalog: (filters: PaginatedShopFilterDto) =>
 			['shop', 'catalog', filters] as const,
-		filters: ['shop', 'filters'],
+		filters: ['shop', 'filters'] as const,
 	},
 	coin: {
 		userCoin: ['coins'] as const,
@@ -67,10 +71,10 @@ export const QUERY_KEYS = {
 	},
 	weeklySummary: {
 		base: ['weeklySummary'] as const,
-		one: (id: string) => ['weeklySummary', id],
+		one: (id: string) => ['weeklySummary', id] as const,
 	},
 	achievement: {
-		all: ['achievements'],
+		all: ['achievements'] as const,
 		list: () => ['achievements', 'list'] as const,
-	} as const,
+	},
 } as const;

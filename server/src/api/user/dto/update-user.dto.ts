@@ -3,11 +3,11 @@ import { IsBoolean, IsOptional } from 'class-validator';
 import { CreateUserDto } from './create-user.dto';
 
 export class UpdateUserDto extends PartialType(
-	OmitType(CreateUserDto, ['password', 'emailVerified']),
+	OmitType(CreateUserDto, ['password', 'emailVerified', 'email'] as const),
 ) {}
 
 export class InternalUpdateUserDto extends PartialType(
-	OmitType(CreateUserDto, ['password', 'emailVerified']),
+	OmitType(CreateUserDto, ['password', 'emailVerified'] as const),
 ) {
 	@IsBoolean()
 	@IsOptional()

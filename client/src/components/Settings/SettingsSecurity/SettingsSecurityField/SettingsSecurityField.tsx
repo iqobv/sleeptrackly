@@ -7,8 +7,9 @@ import styles from './SettingsSecurityField.module.scss';
 interface SettingsSecurityFieldProps {
 	label: string;
 	isImportant?: boolean;
-	buttonText?: string;
-	action: () => void;
+	buttonText?: React.ReactNode;
+	action?: () => void;
+	btnAsChild?: boolean;
 }
 
 export const SettingsSecurityField = ({
@@ -16,6 +17,7 @@ export const SettingsSecurityField = ({
 	isImportant,
 	buttonText,
 	action,
+	btnAsChild = false,
 }: SettingsSecurityFieldProps) => {
 	return (
 		<SettingsField label={label}>
@@ -24,6 +26,7 @@ export const SettingsSecurityField = ({
 				variant="outlined"
 				color={isImportant ? 'danger' : 'primary'}
 				className={styles.button}
+				asChild={btnAsChild}
 			>
 				{buttonText}
 			</Button>

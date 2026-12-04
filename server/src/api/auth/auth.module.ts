@@ -15,6 +15,7 @@ import { RestoreModule } from './restore/restore.module';
 import { SessionModule } from './session/session.module';
 import { GoogleStrategy } from './strategies/google.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
+import { TwoFactorModule } from './two-factor/two-factor.module';
 
 @Module({
 	imports: [
@@ -30,6 +31,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 		RestoreModule,
 		CookieModule,
 		StatisticsModule,
+		TwoFactorModule,
 	],
 	exports: [AuthService],
 	controllers: [AuthController],

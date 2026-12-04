@@ -115,6 +115,10 @@ html.dark {
 	--settings-item-bg: #151515;
 	--settings-item-border: #333;
 
+	/* Two-Factor status */
+	--two-factor-status-enabled-bg: rgba(22, 163, 74, 0.5);
+	--two-factor-status-disabled-bg: rgba(147, 0, 10, 0.5);
+
 	/* Sessions */
 	--device-bg: #293038;
 	--device-color: #ffffff;

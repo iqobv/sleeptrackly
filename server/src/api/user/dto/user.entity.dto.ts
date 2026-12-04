@@ -15,6 +15,7 @@ export class UserEntityDto extends DefaultFieldsDto {
 	@Expose() emailVerified: boolean;
 	@Expose() password: string | null;
 	@Expose() timezone: string;
+	@Expose() isTwoFactorEnabled: boolean;
 
 	@Expose()
 	@ApiProperty({ enum: UserRole, enumName: 'UserRole' })

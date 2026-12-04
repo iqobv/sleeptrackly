@@ -4,7 +4,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Profile, Strategy, VerifyCallback } from 'passport-google-oauth20';
 import { authEnvSchema } from '../../../config/schemas/auth.schema';
-import { OAuthDto } from '../dto/o-auth.dto';
+import { OAuthDto } from '../dto/requests/o-auth.dto';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {

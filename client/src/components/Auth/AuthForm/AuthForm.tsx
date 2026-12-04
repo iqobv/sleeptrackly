@@ -2,9 +2,9 @@
 
 import { registerWithPassword } from '@/api/auth/auth.api';
 import { AUTH_PAGES } from '@/config/authPages.config';
-import { PRIVATE_PAGES } from '@/config/privatePages.config';
 import { LOCAL_STORAGE_KEYS } from '@/constants/localStorageKeys.constants';
 import { useAuth } from '@/hooks/useAuth.hook';
+import { useHandleLogin } from '@/hooks/useHandleLogin.hook';
 import { AuthField } from '@/types/auth/authField.types';
 import { User } from '@/types/user/user.types';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,7 +12,7 @@ import { Button, Field, Input } from '@shared/ui';
 import { useMutation } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import {
 	DefaultValues,
@@ -24,6 +24,7 @@ import {
 import { MdErrorOutline } from 'react-icons/md';
 import { toast } from 'react-toastify';
 import { ZodType } from 'zod';
+import { LoginResponse } from '../Login/Login';
 import styles from './AuthForm.module.scss';
 import { AuthFormRestore } from './AuthFormRestore';
 import { CheckboxField } from './CheckboxField';
@@ -56,7 +57,7 @@ export const AuthForm = <T extends FieldValues, R>({
 
 	const { setUser } = useAuth();
 	const router = useRouter();
-	const searchParams = useSearchParams();
+	const handleLogin = useHandleLogin();
 
 	const resolver = schema ? zodResolver(schema) : undefined;
 
@@ -72,12 +73,6 @@ export const AuthForm = <T extends FieldValues, R>({
 		resolver,
 		defaultValues,
 	});
-
-	const handleLoginSuccess = () => {
-		const redirectUrl =
-			searchParams.get('redirectUrl') || PRIVATE_PAGES.DASHBOARD;
-		window.location.href = redirectUrl;
-	};
 
 	const { mutate, isPending } = useMutation({
 		mutationFn,
@@ -97,7 +92,15 @@ export const AuthForm = <T extends FieldValues, R>({
 				reset();
 				onSuccess?.(data);
 				setUser(data as User);
-				handleLoginSuccess();
+
+				const loginData = data as LoginResponse;
+
+				if ('requires2fa' in loginData && loginData.requires2fa) {
+					router.push(AUTH_PAGES.TWO_FACTOR_LOGIN);
+					return;
+				}
+
+				handleLogin();
 			}
 		},
 		onError: (error) => {

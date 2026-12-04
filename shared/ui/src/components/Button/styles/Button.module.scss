@@ -4,12 +4,20 @@
 	align-items: center;
 	border: 1px solid transparent;
 	cursor: pointer;
-	transition: all 0.2s ease-in-out;
+	transition:
+		background-color 0.2s ease-in-out,
+		border-color 0.2s ease-in-out,
+		color 0.2s ease-in-out;
 	user-select: none;
 	font-size: 1rem;
 	width: fit-content;
 
 	&:focus-visible {
+		outline: 1.5px solid var(--btn-focus-ring);
+		outline-offset: 2px;
+	}
+
+	&[role='menuitem']:focus-visible {
 		outline: none;
 	}
 }

@@ -7,6 +7,10 @@ model User {
 
   emailVerified Boolean @default(false) @map("email_verified")
 
+  isTwoFactorEnabled Boolean @default(false) @map("is_two_factor_enabled")
+
+  twoFactorSecret String? @map("two_factor_secret")
+
   role UserRole @default(USER)
 
   timezone String @default("UTC")
@@ -36,6 +40,7 @@ model User {
   challenges              UserChallenge[]
   userStats               UserStats?
   streaks                 Streak[]
+  recoveryCodes           UserRecoveryCode[]
 
   sentFriendRequests     Friendship[] @relation("SentFriendRequests")
   receivedFriendRequests Friendship[] @relation("ReceivedFriendRequests")

@@ -9,19 +9,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { mockReset } from 'jest-mock-extended';
 import { CoinTransactionService } from './coin-transaction.service';
 
-type PrismaMock = {
-	coinTransaction: {
-		create: jest.Mock;
-		findMany: jest.Mock;
-		findUnique: jest.Mock;
-	};
-	userCoin: {
-		findUnique: jest.Mock;
-		update: jest.Mock;
-	};
-	$transaction: jest.Mock;
-};
-
 describe('CoinTransactionService', () => {
 	let service: CoinTransactionService;
 

@@ -1,4 +1,4 @@
-import { TokensDto } from '@api/auth/dto/tokens.dto';
+import { TokensDto } from '@api/auth/dto/responses/tokens.dto';
 import { Platform } from '@generated/prisma/enums';
 import { EnvService } from '@infra/env/env.service';
 import { ERROR_MESSAGES } from '@libs/constants/error-messages.constants';

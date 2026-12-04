@@ -34,7 +34,7 @@ export const SectionHeaderLoader = ({
 		>
 			{leftSlot && <div className={styles.leftSlot}>{leftSlot}</div>}
 			<div className={styles.wrapper}>
-				<div className={styles.content}>
+				<div className={clsx(styles.content, styles.loaderContent)}>
 					<SkeletonLoader
 						width={transformSize(titleWidth)}
 						height={transformSize(titleHeight)}

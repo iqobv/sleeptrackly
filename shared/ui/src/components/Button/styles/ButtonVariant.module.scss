@@ -13,6 +13,18 @@
 	}
 }
 
+@mixin apply-active-styles($props) {
+	@if map.has-key($props, 'bg-active') {
+		background-color: map.get($props, 'bg-active');
+	}
+	@if map.has-key($props, 'border-hover') {
+		border-color: map.get($props, 'border-hover');
+	}
+	@if map.has-key($props, 'text-decoration-hover') {
+		text-decoration: map.get($props, 'text-decoration-hover');
+	}
+}
+
 @each $variant, $colors in $button-matrix {
 	.#{$variant} {
 		@each $color, $props in $colors {
@@ -23,15 +35,21 @@
 				text-decoration: map.get($props, 'text-decoration');
 				text-underline-offset: map.get($props, 'text-underline-offset');
 
-				&:active,
 				&:focus-visible {
 					@include apply-hover-styles($props);
+					@if map.has-key($props, 'focus-ring') {
+						outline-color: map.get($props, 'focus-ring');
+					}
 				}
 
 				@media (hover: hover) {
 					&:hover {
 						@include apply-hover-styles($props);
 					}
+				}
+
+				&:active {
+					@include apply-active-styles($props);
 				}
 			}
 		}

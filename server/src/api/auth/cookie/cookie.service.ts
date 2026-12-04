@@ -1,5 +1,6 @@
 import { authEnvSchema } from '@config/schemas/auth.schema';
 import { EnvService } from '@infra/env/env.service';
+import { COOKIE_KEYS } from '@libs/constants/cookie-key.constants';
 import { Injectable } from '@nestjs/common';
 import { CookieOptions, Response } from 'express';
 import ms, { StringValue } from 'ms';
@@ -28,17 +29,27 @@ export class CookieService {
 		accessToken: string,
 		refreshToken: string,
 	): void {
-		const accessTokenOptions = this.getCookieOptions('15m');
-		const refreshTokenOptions = this.getCookieOptions('30d');
-
-		res.cookie('accessToken', accessToken, accessTokenOptions);
-		res.cookie('refreshToken', refreshToken, refreshTokenOptions);
+		this.setCookie(res, COOKIE_KEYS.ACCESS_TOKEN, accessToken, '15m');
+		this.setCookie(res, COOKIE_KEYS.REFRESH_TOKEN, refreshToken, '30d');
 	}
 
 	public clearAuthCookies(res: Response): void {
-		const clearOptions = this.getCookieOptions(0);
+		this.clearCookie(res, COOKIE_KEYS.ACCESS_TOKEN);
+		this.clearCookie(res, COOKIE_KEYS.REFRESH_TOKEN);
+	}
 
-		res.cookie('accessToken', '', clearOptions);
-		res.cookie('refreshToken', '', clearOptions);
+	public setCookie(
+		res: Response,
+		name: string,
+		value: string,
+		maxAge: StringValue | number,
+	): void {
+		const options = this.getCookieOptions(maxAge);
+		res.cookie(name, value, options);
+	}
+
+	public clearCookie(res: Response, name: string): void {
+		const clearOptions = this.getCookieOptions(0);
+		res.cookie(name, '', clearOptions);
 	}
 }
