@@ -1,8 +1,8 @@
 'use client';
 
-import { getCollectionById } from '@/api/customization/collection/getCollectionById.api';
 import { BaseCollectionDto } from '@/dto/customization/collection.dto';
 import { CollectionProduct } from '@/types/customization/collection/collection.types';
+import { FullProduct } from '@shared/types';
 import {
 	Button,
 	Modal,
@@ -11,15 +11,11 @@ import {
 	ModalTrigger,
 	SectionHeader,
 } from '@shared/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 import styles from './CollectionFormProduct.module.scss';
 import { CollectionFormProductBody } from './CollectionFormProductBody';
 import { CollectionFormProductGrid } from './CollectionFormProductGrid';
-
-export type SelectedProduct = NonNullable<
-	Awaited<ReturnType<typeof getCollectionById>>['products'][number]['product']
->;
 
 interface CollectionFormProductProps {
 	initialData?: CollectionProduct[];
@@ -30,14 +26,12 @@ export const CollectionFormProduct = ({
 }: CollectionFormProductProps) => {
 	const { setValue, control } = useFormContext<BaseCollectionDto>();
 
-	const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>(
-		() => {
-			if (initialData && initialData.length > 0) {
-				return initialData.map((p) => p.product);
-			}
-			return [];
-		},
-	);
+	const [selectedProducts, setSelectedProducts] = useState<FullProduct[]>([]);
+
+	useEffect(() => {
+		if (initialData)
+			setSelectedProducts(initialData.map(({ product }) => product));
+	}, [initialData]);
 
 	const selectedProductIds =
 		useWatch({
@@ -45,7 +39,7 @@ export const CollectionFormProduct = ({
 			name: 'productIds',
 		}) || [];
 
-	const handleSelect = (product: SelectedProduct) => {
+	const handleSelect = (product: FullProduct) => {
 		const isSelected = selectedProductIds.includes(product.id);
 
 		if (isSelected) {

@@ -88,7 +88,7 @@ export const UpdateProduct = ({ id }: UpdateProductProps) => {
 						: undefined,
 				}}
 			>
-				<ProductForm isEdit isLoading={isPending} />
+				<ProductForm isEdit isLoading={isPending} initData={data} />
 			</Form>
 		</PageWrapper>
 	);

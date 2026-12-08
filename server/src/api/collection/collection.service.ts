@@ -149,42 +149,57 @@ export class CollectionService {
 		await this.validateProductIds(productIds || []);
 
 		try {
-			const updated = await this.prismaService.collection.update({
-				where: { id: collection.id },
-				data: {
-					...rest,
-					...(iconUrl && { iconUrl }),
-					...(translations && {
-						translations: {
-							deleteMany: { collectionId: id },
-							createMany: {
-								data: translations,
-								skipDuplicates: true,
+			return await this.prismaService.$transaction(async (tx) => {
+				const updated = await tx.collection.update({
+					where: { id: collection.id },
+					data: {
+						...rest,
+						...(iconUrl && { iconUrl }),
+						...(translations && {
+							translations: {
+								deleteMany: { collectionId: id },
+								createMany: {
+									data: translations,
+									skipDuplicates: true,
+								},
 							},
-						},
-					}),
-					...(productIds && {
-						products: {
-							deleteMany:
-								productsToDeleteIds.length > 0
-									? { id: { in: productsToDeleteIds } }
-									: undefined,
-							createMany:
-								productsToAddIds.length > 0
-									? {
-											data: productsToAddIds.map((productId) => ({
-												productId,
-											})),
-											skipDuplicates: true,
-										}
-									: undefined,
-						},
-					}),
-				},
-				include: collectionInclude(),
-			});
+						}),
+						...(productIds && {
+							products: {
+								deleteMany:
+									productsToDeleteIds.length > 0
+										? { id: { in: productsToDeleteIds } }
+										: undefined,
+								createMany:
+									productsToAddIds.length > 0
+										? {
+												data: productsToAddIds.map((productId) => ({
+													productId,
+												})),
+												skipDuplicates: true,
+											}
+										: undefined,
+							},
+						}),
+					},
+					include: collectionInclude(),
+				});
 
-			return plainToInstance(FullCollectionDto, updated);
+				const productsIds = updated.products.map(
+					(product) => product.productId,
+				);
+
+				await tx.product.updateMany({
+					where: {
+						id: { in: productsIds },
+					},
+					data: {
+						isShowInStore: updated.showInStore,
+					},
+				});
+
+				return plainToInstance(FullCollectionDto, updated);
+			});
 		} catch (error) {
 			this.throwSlugConflictException(error);
 			throw error;

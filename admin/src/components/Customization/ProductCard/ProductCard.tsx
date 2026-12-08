@@ -3,24 +3,28 @@
 import { CDNImage } from '@/components/UI';
 import { PAGES } from '@/config/pages.config';
 import { env } from '@/env';
-import { Product } from '@/types/customization/product/product.types';
-import { Button } from '@shared/ui';
+import { Button, pxToRem } from '@shared/ui';
 import Link from 'next/link';
 import styles from './ProductCard.module.scss';
+import { BaseProductCard, ProductCardProps } from './ProductCard.types';
 
-interface ProductCardProps {
-	product: Product;
-	children?: (product: Product) => React.ReactNode;
-}
-
-export const ProductCard = ({ product, children }: ProductCardProps) => {
+export const ProductCard = <T extends BaseProductCard>({
+	product,
+	children,
+	showActions,
+	maxWidth,
+}: ProductCardProps<T>) => {
 	const translation =
 		product.type === 'BUNDLE'
 			? product.bundle?.translations.find((t) => t.language === 'en')?.name
 			: product.item?.translations.find((t) => t.language === 'en')?.name;
 
+	const style = {
+		...(maxWidth ? { '--max-width': pxToRem(maxWidth) } : {}),
+	} as React.CSSProperties;
+
 	return (
-		<div className={styles.card}>
+		<div className={styles.card} style={style}>
 			<div className={styles.media}>
 				{product.item?.isAnimated ? (
 					<video
@@ -49,11 +53,15 @@ export const ProductCard = ({ product, children }: ProductCardProps) => {
 				{children ? (
 					children(product)
 				) : (
-					<Button variant="contained" color="secondary" fullWidth asChild>
-						<Link href={PAGES.PRODUCT(product.id)} prefetch={false}>
-							View
-						</Link>
-					</Button>
+					<>
+						{showActions && (
+							<Button variant="contained" color="secondary" fullWidth asChild>
+								<Link href={PAGES.PRODUCT(product.id)} prefetch={false}>
+									View
+								</Link>
+							</Button>
+						)}
+					</>
 				)}
 			</div>
 		</div>

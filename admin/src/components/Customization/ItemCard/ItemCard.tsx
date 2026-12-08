@@ -2,7 +2,7 @@
 
 import { CDNImage } from '@/components/UI';
 import { env } from '@/env';
-import { Item } from '@/types/customization/item/item.types';
+import { Item } from '@shared/types';
 import styles from './ItemCard.module.scss';
 
 interface ItemCardProps {

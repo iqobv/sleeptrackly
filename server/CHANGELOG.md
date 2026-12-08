@@ -14,6 +14,8 @@
 ### Changed
 
 - Refactored email templates to use a new system with components.
+- Added updating product card after editing a item.
+- Added updating `isShowInStore` after editing a collection, for every item in this collection.
 
 ### Fixed
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { BaseProductCard } from '@/components/Customization/ProductCard/ProductCard.types';
 import { ProductType } from '@shared/types';
 import {
 	Button,
@@ -14,7 +15,13 @@ import { ProductBundlesList } from './ProductBundlesList/ProductBundlesList';
 import { ProductItemsList } from './ProductItemsList/ProductItemsList';
 import styles from './ProductItemsModal.module.scss';
 
-export const ProductItemModal = () => {
+export interface ProductItemModalProps {
+	handleSelectItem: (item: BaseProductCard | null) => void;
+}
+
+export const ProductItemModal = ({
+	handleSelectItem,
+}: ProductItemModalProps) => {
 	const [selectedType, setSelectedType] = useState<ProductType>('ITEM');
 
 	return (
@@ -43,8 +50,12 @@ export const ProductItemModal = () => {
 							</Button>
 						</div>
 						<div>
-							{selectedType === 'ITEM' && <ProductItemsList />}
-							{selectedType === 'BUNDLE' && <ProductBundlesList />}
+							{selectedType === 'ITEM' && (
+								<ProductItemsList handleSelectItem={handleSelectItem} />
+							)}
+							{selectedType === 'BUNDLE' && (
+								<ProductBundlesList handleSelectItem={handleSelectItem} />
+							)}
 						</div>
 					</div>
 				</ModalBody>

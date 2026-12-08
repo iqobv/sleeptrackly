@@ -5,6 +5,11 @@
 ### Added
 
 - Added a dashboard page to display statistics with several metrics.
+- Added rendering of product card on product page.
+
+### Fixed
+
+- Fixed a product card rendering on edit collection page.
 
 ## [0.6.1] - 2026-09-13
 
