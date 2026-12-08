@@ -1,4 +1,4 @@
-import { ProductCardLoader } from '@/components/Customization/Products/ProductsList/ProductCard/ProductCardLoader';
+import { ProductCardLoader } from '@/components/Customization/ProductCard/ProductCardLoader';
 import { Grid, SkeletonLoader } from '@shared/ui';
 import styles from './CollectionFormProduct.module.scss';
 

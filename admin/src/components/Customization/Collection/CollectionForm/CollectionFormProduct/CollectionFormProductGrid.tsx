@@ -1,15 +1,14 @@
 'use client';
 
-import { ProductCard } from '@/components/Customization/Products/ProductsList/ProductCard/ProductCard';
-import { Product } from '@/types/customization/product/product.types';
+import { ProductCard } from '@/components/Customization/ProductCard/ProductCard';
+import { FullProduct } from '@shared/types';
 import { Button, Grid } from '@shared/ui';
-import { SelectedProduct } from './CollectionFormProduct';
 import styles from './CollectionFormProduct.module.scss';
 
 interface CollectionFormProductGridProps {
-	products: Product[];
-	selectedProducts: SelectedProduct[];
-	onToggleProduct: (product: Product) => void;
+	products: FullProduct[];
+	selectedProducts: FullProduct[];
+	onToggleProduct: (product: FullProduct) => void;
 }
 
 export const CollectionFormProductGrid = ({

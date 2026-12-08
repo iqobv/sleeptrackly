@@ -197,6 +197,14 @@ export class ItemService {
 					},
 				});
 
+				await tx.product.updateMany({
+					where: { itemId: id },
+					data: {
+						price: updated.basePrice,
+						itemType: updated.type,
+					},
+				});
+
 				return plainToInstance(FullItemDto, updated);
 			},
 			{

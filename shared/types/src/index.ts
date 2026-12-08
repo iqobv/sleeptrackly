@@ -26,7 +26,19 @@ export type { FullItem, Item } from './types/customization/item/item.types';
 export { ItemRarity } from './types/customization/item/rarity.types';
 export { ItemType } from './types/customization/item/type.types';
 
+// Bundle
+export type {
+	BaseBundle,
+	Bundle,
+	BundleItem,
+} from './types/customization/bundle/bundle.types';
+
 // Product
+export type {
+	FullProduct,
+	Product,
+	ProductDetails,
+} from './types/customization/product/product.types';
 export { ProductType } from './types/customization/product/type.types';
 
 // Notification
