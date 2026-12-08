@@ -8,6 +8,8 @@
 - Streak achievement type
 - Added a statistics system with several metrics.
 - Added components for email templates and email sending.
+- Added Two-Factor Authentication (2FA) system with TOTP and backup codes.
+- Added a blacklist system for sessions and tokens.
 
 ### Changed
 

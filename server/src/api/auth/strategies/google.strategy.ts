@@ -27,9 +27,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
 	): void {
 		const { id, emails, photos, username } = profile;
 
-		if (!emails || emails.length === 0) {
+		if (!emails || emails.length === 0)
 			throw new UnauthorizedException(ERROR_MESSAGES.AUTH.NO_EMAIL_ASSOCIATED);
-		}
 
 		const user: OAuthDto = {
 			provider: 'google',

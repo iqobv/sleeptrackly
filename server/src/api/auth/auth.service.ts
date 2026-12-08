@@ -13,14 +13,20 @@ import { Platform, Prisma } from '@generated/prisma/client';
 import { EnvService } from '@infra/env/env.service';
 import { MailService } from '@infra/mail/mail.service';
 import { PrismaService } from '@infra/prisma/prisma.service';
+import { RedisService } from '@infra/redis/redis.service';
 import { ERROR_MESSAGES } from '@libs/constants/error-messages.constants';
+import { REDIS_KEYS } from '@libs/constants/redis-keys.constants';
 import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';
 import { ClientInfoDto } from '@libs/dto/client-info.dto';
 import { MessageResponseDto } from '@libs/dto/message-response.dto';
-import { JwtPayload } from '@libs/types/jwt-payload.types';
+import { JwtPayload, JwtSignPayload } from '@libs/types/jwt-payload.types';
 import { comparePassword } from '@libs/utils/password.util';
 import { createRefreshToken, splitToken } from '@libs/utils/refresh-token.util';
-import { generateRawToken, hashToken } from '@libs/utils/token.util';
+import {
+	generateJti,
+	generateRawToken,
+	hashToken,
+} from '@libs/utils/token.util';
 import {
 	ForbiddenException,
 	Injectable,
@@ -53,6 +59,7 @@ export class AuthService {
 		private readonly envService: EnvService,
 		private readonly statisticsPublisherService: StatisticsPublisherService,
 		private readonly twoFactorService: TwoFactorService,
+		private readonly redisService: RedisService,
 	) {
 		this.JWT_ACCESS_SECRET = envService.get('JWT_ACCESS_SECRET');
 	}
@@ -160,6 +167,7 @@ export class AuthService {
 		rawRefreshToken: string,
 		userId?: string,
 		rawSudoToken?: string,
+		rawAccessToken?: string,
 	): Promise<void> {
 		const { rawToken, sessionId } = splitToken(rawRefreshToken);
 		const hashedToken = hashToken(rawToken);
@@ -174,9 +182,41 @@ export class AuthService {
 
 		await this.sessionService.deleteSession(session.userId, session.id);
 		await this.twoFactorService.revokeSudoSession(rawSudoToken);
+		await this.addAccessTokenToBlacklist(rawAccessToken);
+		await this.addSessionToBlacklist(session.id);
 	}
 
-	public async deleteAccount(id: string): Promise<void> {
+	public async deleteAccount(
+		id: string,
+		rawRefreshToken: string,
+		rawAccessToken?: string,
+	): Promise<void> {
+		const { rawToken, sessionId } = splitToken(rawRefreshToken);
+
+		const hashedToken = hashToken(rawToken);
+
+		const session = await this.sessionService.findSessionByIdAndToken(
+			sessionId,
+			hashedToken,
+		);
+
+		if (!session || session.expiresAt < new Date()) {
+			if (session)
+				await this.sessionService.deleteSession(session.userId, session.id);
+
+			throw new UnauthorizedException(
+				ERROR_MESSAGES.AUTH.INVALID_REFRESH_TOKEN,
+			);
+		}
+
+		const user = await this.userService.findById(session.userId);
+
+		if (!user || !user.emailVerified)
+			throw new UnauthorizedException(ERROR_MESSAGES.AUTH.UNAUTHORIZED);
+
+		await this.addSessionToBlacklist(rawRefreshToken);
+		await this.addAccessTokenToBlacklist(rawAccessToken);
+
 		await this.userService.remove(id);
 	}
 
@@ -257,6 +297,7 @@ export class AuthService {
 	public async refreshTokens(
 		rawRefreshToken: string,
 		clientInfo: ClientInfoDto,
+		rawAccessToken?: string,
 	): Promise<TokensDto> {
 		const { rawToken, sessionId } = splitToken(rawRefreshToken);
 
@@ -268,9 +309,8 @@ export class AuthService {
 		);
 
 		if (!session || session.expiresAt < new Date()) {
-			if (session) {
+			if (session)
 				await this.sessionService.deleteSession(session.userId, session.id);
-			}
 
 			throw new UnauthorizedException(
 				ERROR_MESSAGES.AUTH.INVALID_REFRESH_TOKEN,
@@ -297,7 +337,8 @@ export class AuthService {
 			expiresAt,
 		});
 
-		const payload: JwtPayload = {
+		const payload: JwtSignPayload = {
+			jti: generateJti(),
 			id: user.id,
 			email: user.email,
 			role: user.role,
@@ -314,6 +355,8 @@ export class AuthService {
 			updatedSession.id,
 			newRawRefreshToken,
 		);
+
+		await this.addAccessTokenToBlacklist(rawAccessToken);
 
 		return { accessToken, refreshToken };
 	}
@@ -336,9 +379,8 @@ export class AuthService {
 		clientInfo: ClientInfoDto,
 		tx?: Prisma.TransactionClient,
 	): Promise<TokensDto> {
-		if (!user.emailVerified) {
+		if (!user.emailVerified)
 			await this.userService.update(user.id, { emailVerified: true }, true, tx);
-		}
 
 		const rawRefreshToken = generateRawToken();
 		const refreshTokenHash = hashToken(rawRefreshToken);
@@ -356,7 +398,8 @@ export class AuthService {
 			tx,
 		);
 
-		const payload: JwtPayload = {
+		const payload: JwtSignPayload = {
+			jti: generateJti(),
 			id: user.id,
 			email: user.email,
 			role: user.role,
@@ -372,5 +415,29 @@ export class AuthService {
 		const refreshToken = createRefreshToken(session.id, rawRefreshToken);
 
 		return { accessToken, refreshToken };
+	}
+
+	private async addAccessTokenToBlacklist(rawToken?: string): Promise<void> {
+		if (!rawToken) return;
+
+		const decoded = this.jwtService.decode(rawToken) as JwtPayload | null;
+
+		if (!decoded || !decoded.jti) return;
+
+		await this.redisService.set(
+			REDIS_KEYS.JWT_BLACKLIST(decoded.jti),
+			'1',
+			15 * 60,
+		);
+	}
+
+	private async addSessionToBlacklist(sessionId?: string): Promise<void> {
+		if (!sessionId) return;
+
+		await this.redisService.set(
+			REDIS_KEYS.SESSION_BLACKLIST(sessionId),
+			'1',
+			20 * 60,
+		);
 	}
 }

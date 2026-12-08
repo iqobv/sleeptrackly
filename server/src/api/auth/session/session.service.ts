@@ -1,6 +1,8 @@
 import { Prisma, Session } from '@generated/prisma/client';
 import { PrismaService } from '@infra/prisma/prisma.service';
+import { RedisService } from '@infra/redis/redis.service';
 import { ERROR_MESSAGES } from '@libs/constants/error-messages.constants';
+import { REDIS_KEYS } from '@libs/constants/redis-keys.constants';
 import { SUCCESS_MESSAGES } from '@libs/constants/success-messages.constants';
 import { MessageResponse } from '@libs/types/messages/message-detail.types';
 import { extractClientIP } from '@libs/utils/extract-client-ip.util';
@@ -29,6 +31,7 @@ export class SessionService {
 	constructor(
 		private readonly prismaService: PrismaService,
 		private readonly httpService: HttpService,
+		private readonly redisService: RedisService,
 	) {}
 
 	public async createSession(
@@ -172,6 +175,12 @@ export class SessionService {
 			where: { id: sessionId },
 		});
 
+		await this.redisService.set(
+			REDIS_KEYS.SESSION_BLACKLIST(session.id),
+			'1',
+			15 * 60,
+		);
+
 		return SUCCESS_MESSAGES.SESSION.SESSION_DELETED;
 	}
 
@@ -191,12 +200,32 @@ export class SessionService {
 			prisma,
 		);
 
-		await prisma.session.deleteMany({
+		const otherSessions = await prisma.session.findMany({
 			where: {
 				userId,
 				id: { not: currentSession.id },
 			},
+			select: { id: true },
 		});
+
+		if (otherSessions.length === 0)
+			return SUCCESS_MESSAGES.SESSION.OTHER_SESSIONS_DELETED;
+
+		await prisma.session.deleteMany({
+			where: {
+				id: { in: otherSessions.map((s) => s.id) },
+			},
+		});
+
+		const blacklistEntries = otherSessions.reduce<Record<string, string>>(
+			(acc, session) => {
+				acc[REDIS_KEYS.SESSION_BLACKLIST(session.id)] = '1';
+				return acc;
+			},
+			{},
+		);
+
+		await this.redisService.setBatch(blacklistEntries, 20 * 60);
 
 		return SUCCESS_MESSAGES.SESSION.OTHER_SESSIONS_DELETED;
 	}

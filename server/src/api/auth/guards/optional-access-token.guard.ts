@@ -7,9 +7,8 @@ export class OptionalAccessTokenGuard extends AuthGuard('jwt') {
 		err: Error | null,
 		user: TUser | false,
 	): TUser | null {
-		if (err || !user) {
-			return null;
-		}
+		if (err || !user) return null;
+
 		return user;
 	}
 }
