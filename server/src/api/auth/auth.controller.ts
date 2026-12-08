@@ -192,13 +192,19 @@ export class AuthController {
 		@Res({ passthrough: true }) res: Response,
 		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) rawRefreshToken?: string,
 		@Cookie(COOKIE_KEYS.SUDO_TOKEN) sudoToken?: string,
+		@Cookie(COOKIE_KEYS.ACCESS_TOKEN) rawAccessToken?: string,
 	): Promise<MessageResponse> {
 		if (!rawRefreshToken)
 			throw new UnauthorizedException(
 				ERROR_MESSAGES.AUTH.REFRESH_TOKEN_MISSING,
 			);
 
-		await this.authService.logout(rawRefreshToken, userId, sudoToken);
+		await this.authService.logout(
+			rawRefreshToken,
+			userId,
+			sudoToken,
+			rawAccessToken,
+		);
 
 		this.cookieService.clearCookie(res, COOKIE_KEYS.SUDO_TOKEN);
 		this.cookieService.clearAuthCookies(res);
@@ -219,6 +225,7 @@ export class AuthController {
 		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) rawRefreshToken: string,
 		@ClientInfo() clientInfo: ClientInfoDto,
 		@Res({ passthrough: true }) res: Response,
+		@Cookie(COOKIE_KEYS.ACCESS_TOKEN) rawAccessToken?: string,
 	): Promise<MessageResponse> {
 		try {
 			if (!rawRefreshToken)
@@ -227,7 +234,11 @@ export class AuthController {
 				);
 
 			const { accessToken, refreshToken } =
-				await this.authService.refreshTokens(rawRefreshToken, clientInfo);
+				await this.authService.refreshTokens(
+					rawRefreshToken,
+					clientInfo,
+					rawAccessToken,
+				);
 
 			this.cookieService.setAuthCookies(res, accessToken, refreshToken);
 		} catch (error) {
@@ -260,8 +271,14 @@ export class AuthController {
 	public async deleteAccount(
 		@Authorized('id') userId: string,
 		@Res({ passthrough: true }) res: Response,
+		@Cookie(COOKIE_KEYS.REFRESH_TOKEN) rawRefreshToken: string,
+		@Cookie(COOKIE_KEYS.ACCESS_TOKEN) rawAccessToken: string,
 	): Promise<MessageResponse> {
-		await this.userService.remove(userId);
+		await this.authService.deleteAccount(
+			userId,
+			rawRefreshToken,
+			rawAccessToken,
+		);
 
 		this.cookieService.clearAuthCookies(res);
 

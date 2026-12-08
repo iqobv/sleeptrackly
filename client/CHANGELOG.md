@@ -6,6 +6,7 @@
 
 - Added sleep streaks system
 - Added email provider configuration for show link to email provider on pending pages.
+- Added Two-Factor Authentication (2FA) system with TOTP and backup codes.
 
 ## [0.6.1] - 2026-10-07
 

@@ -1,4 +1,4 @@
-import { restoreAccountServer } from '@/api/auth/restoreAccount.api';
+import { restoreAccountServer } from '@/api/auth/restoreAccount.server.api';
 import { AUTH_PAGES } from '@/config/authPages.config';
 import { redirect, RedirectType } from 'next/navigation';
 
